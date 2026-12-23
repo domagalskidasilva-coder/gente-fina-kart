@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v5
+        with: { path: repo, sparse-checkout: app/src }
       - env: { GH_TOKEN: '${{ github.token }}', TAG: '${{ inputs.versao }}' }
         run: |
           gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*linux-x64.tar.gz' -p SOMAS.txt
@@ -20,11 +22,12 @@ jobs:
         run: jogo/jogar.sh --version | tee aviso.txt || true
       - name: Abre e corre
         run: |
+          cp repo/app/src/main.cjs jogo/resources/app/main.cjs
           sudo chown root:root jogo/chrome-sandbox && sudo chmod 4755 jogo/chrome-sandbox
           mkdir fotos
           timeout 600 xvfb-run -a -s '-screen 0 1280x720x24' jogo/jogar.sh --teste="$PWD/fotos" --use-angle=swiftshader --enable-unsafe-swiftshader || true
           cat fotos/app.json
           node -e "const r=JSON.parse(require('fs').readFileSync('fotos/app.json'));if(r.falhou||r.modo!=='corrida')process.exit(1)"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with: { name: fotos-linux, path: fotos, retention-days: 7 }
