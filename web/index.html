@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gente Fina Kart</title><meta name="theme-color" content="#ffd23c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23ffd23c'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%231b1c20'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23d4262e'/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="jogo" tabindex="-1"></canvas><div id="hud" hidden></div>
+<div id="toques"><button data-t="esq" aria-label="Virar à esquerda"><svg viewBox="0 0 24 24"><path d="M16 3v18L5 12z"/></svg></button><button data-t="dir" aria-label="Virar à direita"><svg viewBox="0 0 24 24"><path d="M8 3v18l11-9z"/></svg></button><button data-t="deriva">Derrapar</button><button data-t="item">Item</button><button data-t="freio">Freio</button><button data-t="pausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
+<main id="telas"></main><div id="carrega"><p>Arrumando a rua...</p><div><i></i></div></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

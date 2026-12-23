@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><base href="/"><body style="margin:0;background:#8d949c"><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three'; import { vesteBoneco, PADRAO_B, PECAS_B, PELES, CABELOS, PANOS, ROSTO, sorteado, codigo, leCodigo } from '/src/boneco.js'; import { montaPessoa } from '/src/piloto.js'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const cv = document.getElementById('c'), r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.92; const cena = new THREE.Scene(); cena.background = new THREE.Color('#8d949c'); cena.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture; cena.environmentIntensity = 0.7; const s = new THREE.DirectionalLight('#fff4e4', 2.4); s.position.set(2, 3, 3); cena.add(s);
+window.B = { PADRAO_B, PECAS_B, PELES, CABELOS, PANOS, ROSTO, sorteado, codigo, leCodigo };
+window.folha = async (lista, { cols = 6, w = 230, h = 290, foco = 'rosto', giro = 0.35, anim = 'parado', t = 0.4 } = {}) => {
+  const lin = Math.ceil(lista.length / cols); r.setPixelRatio(1); r.setSize(cols * w, lin * h); r.setScissorTest(true); const cam = new THREE.PerspectiveCamera(foco === 'rosto' ? 20 : 26, w / h, 0.05, 50), conta = [];
+  for (const [i, x] of lista.entries()) {
+    const b = structuredClone(PADRAO_B); for (const k in x) { if (['peca', 'cor', 'rosto'].includes(k)) Object.assign(b[k], x[k]); else b[k] = x[k]; } const v = await vesteBoneco(b), p = montaPessoa(v); p.scale.setScalar(1); const mx = new THREE.AnimationMixer(p), cl = THREE.AnimationClip.findByName(v.animations, anim); mx.clipAction(cl).play(); mx.setTime(t * cl.duration); p.rotation.y = x.giro ?? giro; cena.add(p); p.updateMatrixWorld(true);
+    const cab = p.getObjectByName('head').getWorldPosition(new THREE.Vector3()); if (foco === 'rosto') { cam.position.set(cab.x, cab.y + 0.10, cab.z + 1.25); cam.lookAt(cab.x, cab.y + 0.05, cab.z); } else { cam.position.set(0, 1.15, 4.6); cam.lookAt(0, 0.88, 0); }
+    const X = (i % cols) * w, Y = (lin - 1 - Math.floor(i / cols)) * h; r.setViewport(X, Y, w, h); r.setScissor(X, Y, w, h); r.render(cena, cam); conta.push(r.info.render.triangles); cena.remove(p); p.userData.esqueleto.dispose(); v.solta();
+  } return conta;
+};
+window.pronto = true;
+</script>

@@ -1,0 +1,57 @@
+GENTE FINA KART: CRÉDITOS
+
+Carros
+  Quero-Quero e Carancho: "Car Concept", de Eric Chadwick e Darmstadt Graphics Group GmbH, licença CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Baseado em um modelo CC0 de Unity Fan. Modificado: marcas retiradas, para-brisa cortado, bancos,
+  volante, cores e peças simplificadas para o jogo.
+  Original: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+
+  Lamborghini Urus: "Lamborghini Urus", de Steven Grey (https://sketchfab.com/Steven007), licença CC BY-NC 4.0
+  https://creativecommons.org/licenses/by-nc/4.0/   (não pode ser usado para vender)
+  Original: https://sketchfab.com/3d-models/lamborghini-urus-2650599973b649ddb4460ff6c03e4aa2
+  Obtido em: https://github.com/pmndrs/examples (building-dynamic-envmaps)
+  Fórmula 1: f1-twin-garage, de Paul-Émile Ducatel, licença MIT: https://github.com/Skypold/f1-twin-garage
+  Ferrari 458: modelo de vicent091036, obtido em https://github.com/mrdoob/three.js (examples/models/gltf/ferrari.glb).
+  A página original saiu do ar e a licença do modelo não foi confirmada.
+  Porsche 911: obtido em https://github.com/pmndrs/examples (building-live-envmaps). O arquivo não diz o autor nem a
+  licença do modelo: não confirmados.
+  Todos modificados: peças juntadas, simplificadas, cores e materiais trocados, piloto e volante colocados.
+  Os nomes e os desenhos dos carros são das marcas. Jogo feito por fã, sem ligação com elas, só para jogar entre amigos.
+  Para vender ou publicar o jogo, é preciso trocar esses carros e os nomes.
+
+Texturas, céus, plantas, pedras e objetos de rua
+  Poly Haven, licença CC0: https://polyhaven.com
+
+Pessoas
+  Feitas com MakeHuman/MPFB (corpo, pele e roupas básicas CC0): https://static.makehumancommunity.org
+  Cabelos de Elvaerwyn, licença CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/): 50s Updo, Ashley May, Braid Bun,
+  Braided Rows, Grump, Katherine, Lara, Maxwell, Micky Afro, Short Daisy e Wavy Bob.
+  Cabelo Hair 14, de culturalibre, licença CC BY 4.0.
+  Os dois modificados: menos polígonos, textura em cinza para receber a cor escolhida e encaixe no boneco.
+  Outras peças, licença CC0: culturalibre, MRT (Toigo), Mindfront, Namuhekam, Rehman Polanski, spamrakuen, AEthelraed Unraed,
+  Joel Palmius e Cortu.
+
+Ícones dos itens
+  Feitos para o jogo no Blender (arte/blender/icones.py)
+
+Sons
+  Motor: "Ferrari 250 GTO, Engine Sound", de Provo rossi, licença CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+  Modificado: cortado em faixas de rotação, sem chiado e com emenda.
+  Original: https://commons.wikimedia.org/wiki/File:Ferrari_250_GTO,_Engine_Sound.ogg
+  Pneu: "Car tire squeal skid loop", de audible-edge (Tom Haigh), licença CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/
+  Modificado: volume e emenda. Original: OpenGameArt.org, enviado por qubodup.
+  Músicas: MintoDog, licença CC0, OpenGameArt.org (Racing Game Menu, Sky Blue Street, Sunny City,
+  Blossom Mountain e Darkness Road)
+  Batidas, nitro, vento e botões: rubberduck, qubodup, BMacZero, theMinesAreShakin, GGBotNet e
+  SketchMan3, licença CC0, OpenGameArt.org
+
+Fontes
+  Lilita One e Barlow Semi Condensed, licença SIL Open Font
+
+Programas
+  three.js (MIT), Electron (MIT), Blender
+
+As marcas nas placas da pista são inventadas.

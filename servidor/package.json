@@ -1,0 +1,1 @@
+{"name":"gente-fina-kart-servidor","private":true,"version":"1.0.0","type":"module","scripts":{"start":"node servidor.mjs"},"engines":{"node":">=20"}}

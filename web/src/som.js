@@ -1,0 +1,60 @@
+// Som do jogo: motor V12 gravado de verdade em camadas de rotacao, pneus, batidas, vento, nitro e musica.
+import { cfg, aoMudar, muda } from './config.js';
+export const som = { mudo: localStorage.getItem('gfk-mudo') === '1' };
+const VOL = () => som.mudo ? 0 : 0.62 * (cfg.geral / 100) ** 1.6, MUS = () => 0.52 * (cfg.musica / 55) ** 1.4, EF = () => 0.80 * (cfg.efeitos / 80) ** 1.4, MOT = () => (cfg.motor / 80) ** 1.4; let mot; const FIXOS = ['leve_0', 'leve_1', 'leve_2', 'forte_0', 'forte_1', 'forte_2', 'raspa', 'canta', 'nitro', 'nitro_liga', 'nitro_fim', 'estouro_0', 'estouro_1', 'estouro_2', 'estouro_3', 'marcha', 'cone', 'tambor', 'pneu', 'madeira', 'pouso', 'moeda', 'caixa', 'item', 'buzina', 'acertou', 'escudo', 'usou', 'conta', 'largou', 'volta', 'ganhou', 'perdeu', 'clique', 'vento', 'terra', 'rola'];
+const DUR = { menu: 116.363651, bairro: 116.363651, bairro_fim: 106.666667, centro: 128, centro_fim: 120, praia: 80, praia_fim: 71.111088, serra: 102.857143, serra_fim: 92.90322 };
+export const TOTAL_SONS = FIXOS.length + 11; const B = {}; let J, ctx, geral, saida, mus, ef, carro = null, rivais = new Map(), tocando = null, pedido = '';
+const fora = new OfflineAudioContext(1, 1, 44100), abre = async n => fora.decodeAudioData(await (await fetch(`./sons/${n}.ogg`)).arrayBuffer());
+export async function carregaSons(passou) { J = await (await fetch('./sons/motor.json')).json(); await Promise.all([...FIXOS, ...['on', 'off'].flatMap(t => J[t].map((_, i) => `motor_${t}_${i}`))].map(async n => { B[n] = await abre(n); passou?.(); })); }
+const lim = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), vai = (p, v, s = 0.04) => p.setTargetAtTime(v, ctx.currentTime, s), ganho = (v, para) => { const g = ctx.createGain(); g.gain.value = v; g.connect(para); return g; }, filtro = (tipo, f, para, q = 0.7, db = 0) => { const x = ctx.createBiquadFilter(); x.type = tipo; x.frequency.value = f; x.Q.value = q; x.gain.value = db; x.connect(para); return x; };
+function laco(n, para, de = J.borda, dur = B[n].duration - 2 * J.borda) { const s = ctx.createBufferSource(); s.buffer = B[n]; s.loop = true; s.loopStart = de; s.loopEnd = de + dur; s.connect(para); s.start(0, de + Math.random() * dur * 0.9); return s; }
+function eco() { const n = ctx.sampleRate * 0.9 | 0, b = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const t = i / ctx.sampleRate, k = t < 0.012 ? 0 : Math.exp(-t / 0.16); y += ((Math.random() * 2 - 1) - y) * 0.42; d[i] = y * k; } } const v = ctx.createConvolver(); v.buffer = b; return v; }
+// um motor: camadas gravadas em rotacoes vizinhas, com e sem acelerador, sempre tocando juntas e na mesma fase de volume
+class Motor {
+  constructor(para, camadas) { this.l = camadas.map(([t, i]) => { const g = ganho(0, para), s = laco(`motor_${t}_${i}`, g, J.borda, J[t][i].dur); return { t, rpm: J[t][i].rpm, g, s }; }); this.rpm = 2000; }
+  toca(rpm, carga, tom = 1) {
+    this.rpm = rpm; for (const t of ['on', 'off']) { const l = this.l.filter(c => c.t === t); if (!l.length) continue; const so = !this.l.some(c => c.t !== t), v = so ? 1 : t === 'on' ? Math.sqrt(carga) : Math.sqrt(1 - carga) * 0.72; let j = l.findIndex(c => c.rpm > rpm); if (j < 0) j = l.length; const a = l[j - 1], b = l[j], f = a && b ? (rpm - a.rpm) / (b.rpm - a.rpm) : 0; for (const c of l) { const w = c === a ? (b ? Math.cos(f * Math.PI / 2) : 1) : c === b ? (a ? Math.sin(f * Math.PI / 2) : 1) : 0; vai(c.g.gain, w * v, 0.025); vai(c.s.playbackRate, lim(rpm / c.rpm * tom, 0.2, 2), 0.02); } }
+  }
+  para() { for (const c of this.l) { c.s.stop(); c.g.disconnect(); } }
+}
+export function liga() {
+  if (ctx) { ctx.resume(); return; } if (!J) return; ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); geral = ctx.createGain(); geral.gain.value = VOL(); mot = ganho(MOT(), geral); const c = ctx.createDynamicsCompressor(); c.threshold.value = -13; c.ratio.value = 5; c.knee.value = 9; c.attack.value = 0.004; c.release.value = 0.18; geral.connect(c); saida = c; c.connect(ctx.destination);
+  mus = ganho(MUS(), geral); ef = ganho(EF(), geral); const v = eco(), vg = ganho(0.20, geral); v.connect(vg); const amb = ganho(1, v), molha = g => { g.connect(amb); return g; }; molha(ef);
+  const m = molha(ganho(0, mot)), grave = filtro('lowshelf', 170, m, 0.7, 5), ar = filtro('lowpass', 6000, grave, 0.5), dist = ctx.createWaveShaper(), cv = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = i / 512 - 1; cv[i] = Math.tanh(x * 2.3) / Math.tanh(2.3); } dist.curve = cv; dist.oversample = '2x'; dist.connect(ar); const entra = ganho(0.95, dist);
+  const faz = (n, tipo, f) => { const g = ganho(0, ef), q = filtro(tipo, f, g), s = laco(n, q); return { g, q, s }; };
+  carro = { m, ar, motor: new Motor(entra, [...J.on.map((_, i) => ['on', i]), ...J.off.map((_, i) => ['off', i])]), canta: faz('canta', 'lowpass', 7000), terra: faz('terra', 'lowpass', 5000), rola: faz('rola', 'lowpass', 2600), vento: faz('vento', 'lowpass', 5000), nitro: faz('nitro', 'lowpass', 9000), raspa: faz('raspa', 'highpass', 200), carga: 0, turbo: false, estala: 0, acel: 0, rpm: 2000 };
+  if (pedido) musica(...pedido);
+}
+export function alterna() { som.mudo = !som.mudo; localStorage.setItem('gfk-mudo', som.mudo ? '1' : '0'); if (geral) vai(geral.gain, VOL(), 0.03); return som.mudo; }
+aoMudar(k => { if (k === 'geral' && som.mudo && cfg.geral > 0) { som.mudo = false; localStorage.setItem('gfk-mudo', '0'); } if (!geral) return; vai(geral.gain, VOL(), 0.03); vai(mus.gain, MUS(), 0.03); vai(ef.gain, EF(), 0.03); vai(mot.gain, MOT(), 0.03); });
+export function volume(d) { muda('geral', Math.max(0, Math.min(100, cfg.geral + d))); return cfg.geral; }
+export function medidor() { const a = ctx.createAnalyser(); a.fftSize = 2048; saida.connect(a); const d = new Float32Array(2048); return () => { a.getFloatTimeDomainData(d); return Math.max(...d.map(Math.abs)); }; }   // so para teste
+export function fita() { const d = ctx.createMediaStreamDestination(); saida.connect(d); return d.stream; }              // so para teste: grava o que sai
+function solta(n, v = 1, tom = 1, lado = 0, quando = 0) { if (!ctx || !B[n]) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = B[n]; s.playbackRate.value = tom; g.gain.value = v; s.connect(g); if (lado) { const p = ctx.createStereoPanner(); p.pan.value = lim(lado, -1, 1); g.connect(p); p.connect(ef); } else g.connect(ef); s.start(ctx.currentTime + quando); s.onended = () => g.disconnect(); }
+const vario = (a = 0.94, b = 1.07) => a + Math.random() * (b - a), um = (n, k) => `${n}_${Math.floor(Math.random() * k)}`;
+// ---------- a cada quadro: k = carro do jogador, outros = [{ id, d, lado, vr, rot, acel }] ----------
+export function quadro(k, outros, dt) {
+  if (!carro) return; const C = carro, v = Math.abs(k.v), p = lim(v / 28), turbo = k.turbo > 0, alvo = 1500 + k.giro * 5650 + (turbo ? 420 : 0) + (k.patina || 0) * 900, acel = k.troca > 0 ? 0.05 : turbo ? 1 : lim(k.acel || 0); C.rpm += (alvo - C.rpm) * Math.min(1, dt * 22); C.carga += (acel - C.carga) * Math.min(1, dt * (acel > C.carga ? 16 : 11));
+  C.motor.toca(C.rpm * (1 + 0.004 * Math.sin(ctx.currentTime * 31) + (Math.random() - 0.5) * 0.004), C.carga); vai(C.m.gain, 0.36 + 0.24 * C.carga + (turbo ? 0.06 : 0), 0.05); vai(C.ar.frequency, 1700 + 5600 * C.carga * (0.5 + 0.5 * k.giro) + (turbo ? 2000 : 0), 0.05);
+  if (C.acel > 0.5 && acel < 0.3 && k.giro > 0.66 && !k.ar) C.estala = k.troca > 0 ? 1 : 3 + Math.floor(Math.random() * 3); C.acel = acel; if (C.estala > 0 && Math.random() < dt * 17) { C.estala--; solta(um('estouro', 4), 0.10 + Math.random() * 0.22, vario(0.85, 1.25)); }
+  const chia = k.ar || k.fora ? 0 : k.deriva ? 0.55 + 0.18 * Math.min(1, Math.abs(k.desliza) / 0.5) : Math.max(k.saindo > 0.10 ? 0.16 + k.saindo * 0.45 : 0, k.freando && v > 11 ? 0.30 : 0, (k.patina || 0) * 0.55); vai(C.canta.g.gain, chia * 0.72 * lim(v / 9 + (k.patina || 0)), 0.05); vai(C.canta.s.playbackRate, 0.86 + p * 0.20 + 0.10 * Math.abs(k.volante) + (k.deriva ? 0.05 * Math.sin(ctx.currentTime * 5.3) : 0), 0.08);
+  vai(C.terra.g.gain, k.fora && !k.ar ? lim(v / 12) * 0.62 : 0, 0.05); vai(C.terra.s.playbackRate, 0.7 + p * 0.7, 0.1); vai(C.rola.g.gain, k.ar ? 0 : p * 0.20, 0.08); vai(C.rola.s.playbackRate, 0.6 + p * 0.7, 0.1); vai(C.vento.g.gain, p * p * 0.26 + (turbo ? 0.20 : 0), 0.12); vai(C.vento.s.playbackRate, 0.75 + p * 0.55 + (turbo ? 0.25 : 0), 0.15); vai(C.raspa.g.gain, k.raspa > 0.4 ? lim(v / 16) * 0.42 : 0, 0.03); vai(C.raspa.s.playbackRate, 0.8 + p * 0.4, 0.05);
+  if (turbo && !C.turbo) solta('nitro_liga', 0.85, vario(0.96, 1.05)); if (!turbo && C.turbo) solta('nitro_fim', 0.55, vario()); C.turbo = turbo; vai(C.nitro.g.gain, turbo ? 0.52 : 0, turbo ? 0.05 : 0.09); vai(C.nitro.s.playbackRate, turbo ? 1.0 + 0.10 * Math.min(1, k.turbo) : 0.8, 0.12);
+  for (const o of outros) {                                                // motores dos outros: distancia, lado e efeito doppler
+    let r = rivais.get(o.id); if (!r) { const pan = ctx.createStereoPanner(); pan.connect(mot); const g = ganho(0, pan), q = filtro('lowpass', 2000, g); r = { pan, g, q, m: new Motor(q, [['on', 0], ['on', 3], ['on', 6]]), tom: vario(0.86, 1.12), rpm: 2000 }; rivais.set(o.id, r); }
+    r.rpm += ((1500 + o.rot * 5650) - r.rpm) * Math.min(1, dt * 18); r.m.toca(r.rpm, 1, r.tom * lim(210 / (210 + o.vr), 0.82, 1.25)); vai(r.g.gain, 0.60 * lim(1.25 - o.d / 42) / (1 + o.d * 0.24) * (0.55 + 0.45 * o.acel), 0.06); vai(r.q.frequency, 900 + 5200 * lim(1 - o.d / 34), 0.08); vai(r.pan.pan, lim(o.lado, -0.85, 0.85), 0.06);
+  }
+}
+export function calaMotor() { if (!carro) return; vai(carro.m.gain, 0, 0.12); for (const n of ['canta', 'terra', 'rola', 'vento', 'nitro', 'raspa']) vai(carro[n].g.gain, 0, 0.08); carro.turbo = false; carro.estala = 0; for (const r of rivais.values()) vai(r.g.gain, 0, 0.12); }
+export const efeito = {
+  marcha: () => solta('marcha', 0.30, vario()), conta: () => solta('conta', 0.7), largou: () => solta('largou', 0.8), moeda: () => solta('moeda', 0.55, vario(0.98, 1.03)), caixa: () => solta('caixa', 0.7), item: () => solta('item', 0.7), carga: n => solta('item', 0.38, 0.8 + n * 0.22), pulo: () => { }, turbo: () => { },
+  batida: (f, lado = 0) => { if (f < 6) solta(um('leve', 3), lim(0.25 + f * 0.08), vario(0.9, 1.12), lado); else { solta(um('forte', 3), lim(0.45 + f * 0.035), vario(0.9, 1.08), lado); } }, derruba: (tipo, f, lado = 0) => solta({ caixa: 'madeira' }[tipo] || tipo, lim(0.35 + f * 0.02), vario(0.88, 1.14), lado), pouso: () => solta('pouso', 0.55, vario()),
+  acertou: () => solta('acertou', 0.85, vario()), defendeu: () => solta('escudo', 0.7), buzina: () => solta('buzina', 0.8), usou: () => solta('usou', 0.55, vario()), volta: () => solta('volta', 0.6), ganhou: () => solta('ganhou', 0.9), perdeu: () => solta('perdeu', 0.8), clique: () => solta('clique', 0.4),
+};
+// ---------- musica: uma faixa por pista e outra mais rapida na ultima volta ----------
+const guarda = new Map();
+export async function musica(tema, acel = 1) {
+  const n = acel > 1 && DUR[tema + '_fim'] ? tema + '_fim' : tema; pedido = [tema, acel]; if (!tema) { paraMusica(); return; } if (!guarda.has(n)) { guarda.set(n, abre('musica_' + n)); for (const k of [...guarda.keys()].slice(0, -2)) guarda.delete(k); } if (!ctx || tocando?.n === n) return;
+  const b = await guarda.get(n).catch(() => null); if (!b || pedido[0] !== tema || pedido[1] !== acel || tocando?.n === n) return; paraMusica(true); const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.loop = true; s.loopEnd = DUR[n]; g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(tema === 'menu' ? 1.15 : 1, ctx.currentTime + 0.5); s.connect(g); g.connect(mus); s.start(); tocando = { n, s, g };
+}
+export function paraMusica(fica = false) { if (tocando) { const { s, g } = tocando; vai(g.gain, 0, 0.18); s.stop(ctx.currentTime + 1); tocando = null; } if (!fica) pedido = ''; }

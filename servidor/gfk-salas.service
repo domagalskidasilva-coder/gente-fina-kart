@@ -1,0 +1,30 @@
+[Unit]
+Description=Servidor de salas do Gente Fina Kart
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/node --max-old-space-size=96 /opt/gfk-salas/servidor.mjs
+Environment=PORTA=8787 ONDE=0.0.0.0 SALAS=20 CERT=%d/cert CHAVE=%d/chave
+LoadCredential=cert:/etc/gfk-salas/cert.pem
+LoadCredential=chave:/etc/gfk-salas/chave.pem
+DynamicUser=yes
+Restart=always
+RestartSec=3
+# nunca atrapalhar o bot: pouca memoria, pouco processador e primeiro a ser parado se faltar memoria
+MemoryMax=200M
+CPUQuota=40%
+CPUWeight=20
+TasksMax=40
+OOMScoreAdjust=900
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+InaccessiblePaths=-/opt/radar
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,35 @@
+# instalados e baixados
+node_modules/
+__pycache__/
+*.pyc
+app/baixado/
+aplicativo/
+pacotes/
+web/dist/
+arte/baixados/
+arte/assets/
+arte/ferramentas/venv/
+arte/ferramentas/rodas/
+arte/blender/usuario/
+arte/blender/antigo/
+arte/blender/fichas/
+arte/blender/fichas_publico/
+versoes/
+# particular: foto de verdade e medidas do rosto
+arte/referencia/
+fotos/
+arte/previas/
+arte/blender/personagens/
+escaneados/
+# deste computador
+.claude/
+*.log
+*.blend1
+.env*
+*.pem.key
+*.key
+arte/blender/*.txt
+arte/ferramentas/*.txt
+arte/ferramentas/rel.json
+arte/*.png
+previa-*.png

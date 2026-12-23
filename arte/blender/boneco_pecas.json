@@ -1,0 +1,11 @@
+{
+ "cabelo": ["short01", "short02", "short03", "short04", "elvs_maxwell_hair", "elvs_grump_hair", "culturalibre_hair_14", "afro01", "elvs_micky_afro", "elvs_wavy_bob", "bob01", "bob02", "toigo_blunt_bob_with_bangs", "elvs_short_daisy_hair", "elvs_katherine_hair", "long01", "elvs_ashley_may_hair", "ponytail01", "elvs_50s_updo", "elvs_braid_bun", "braid01", "elvs_lara_hair", "elvs_braided_rows"],
+ "sobrancelha": ["eyebrow001", "eyebrow004", "eyebrow006", "eyebrow009", "eyebrow012"],
+ "barba": ["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking", "culturalibre_faun_beard"],
+ "oculos": ["spamrakuen_tbm_glasses_frames_01", "spamrakuen_sagerfrogs_glasses_01", "spamrakuen_sagerfrogs_glasses_03", "toigo_round_glasses_leopard", "culturalibre_doc_ock_glasses"],
+ "chapeu": ["toigo_maga_hat", "aethelraed_unraed_cloche_hat", "fedora01", "fedora_cocked", "joepal_xmas_cap", "culturalibre_motorcycle_helmet"],
+ "blusa": {"toigo_basic_tucked_t-shirt": "curta", "elvs_crude_t-shirt_male": "curta", "namuhekam_male_polo_shirt": "curta", "toigo_fisherman_sweater": "longa", "toigo_camisole_top": "aberta", "toigo_turtleneck_halter_top": "aberta"},
+ "conjunto": {"male_casualsuit01": "", "male_casualsuit03": "", "male_casualsuit05": "", "male_elegantsuit01": "natural", "male_worksuit01": "", "female_elegantsuit01": "", "female_sportsuit01": "aberta"},
+ "calca": {"toigo_wool_pants": "longa", "cortu_cargo_pants": "longa", "cortu_jeans_shorts": "curta", "toigo_harem_pants": "longa natural"},
+ "tenis": ["shoes05", "shoes06", "shoes02", "shoes01", "shoes04"]
+}

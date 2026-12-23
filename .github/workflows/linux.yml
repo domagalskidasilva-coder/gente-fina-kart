@@ -1,0 +1,30 @@
+# Baixa o pacote de Linux de uma versao publicada, abre o jogo numa tela virtual e guarda as fotos.
+name: Testar no Linux
+on:
+  workflow_dispatch:
+    inputs:
+      versao: { description: 'Tag da versão, por exemplo v0.6.0', required: true }
+permissions: { contents: read }
+jobs:
+  abre:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - env: { GH_TOKEN: '${{ github.token }}', TAG: '${{ inputs.versao }}' }
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*linux-x64.tar.gz' -p SOMAS.txt
+          sha256sum -c --ignore-missing SOMAS.txt
+          tar -xzf *linux-x64.tar.gz && mv gente-fina-kart-*/ jogo
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgtk-3-0t64 libnss3 libasound2t64 libgbm1 libxss1 > /dev/null
+      - name: Aviso de permissao aparece quando falta
+        run: jogo/jogar.sh --version | tee aviso.txt || true
+      - name: Abre e corre
+        run: |
+          sudo chown root:root jogo/chrome-sandbox && sudo chmod 4755 jogo/chrome-sandbox
+          mkdir fotos
+          timeout 600 xvfb-run -a -s '-screen 0 1280x720x24' jogo/jogar.sh --teste="$PWD/fotos" --use-angle=swiftshader --enable-unsafe-swiftshader || true
+          cat fotos/app.json
+          node -e "const r=JSON.parse(require('fs').readFileSync('fotos/app.json'));if(r.falhou||r.modo!=='corrida')process.exit(1)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: fotos-linux, path: fotos, retention-days: 7 }

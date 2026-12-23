@@ -1,0 +1,8 @@
+GENTE FINA KART NO LINUX
+
+1. Descompacta: tar -xzf gente-fina-kart-VERSAO-linux-x64.tar.gz
+2. Entra na pasta e abre o jogar.sh (dois cliques, ou ./jogar.sh no terminal).
+3. Se aparecer um aviso de permissão, roda uma vez o comando que ele mostra e abre de novo.
+
+Na Steam: Jogos > Adicionar um jogo não-Steam > Procurar > jogar.sh. Não precisa do Proton.
+F11 troca entre janela e tela cheia.

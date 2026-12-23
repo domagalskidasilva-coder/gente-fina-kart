@@ -1,0 +1,17 @@
+// Acabamento por cima da imagem pronta: brilho em volta das luzes, borrao de velocidade nas beiradas e cantos levemente escuros.
+import * as THREE from 'three';
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+const V = 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }', mat = (f, un) => new THREE.ShaderMaterial({ vertexShader: V, fragmentShader: 'varying vec2 u; ' + f, uniforms: un, depthTest: false, depthWrite: false, toneMapped: false });
+export function criaBrilho(r) {
+  let foto = null, w = 0, h = 0; const T = () => new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }), a1 = T(), a2 = T(), b1 = T(), b2 = T(), px = new THREE.Vector2(), zero = new THREE.Vector2();
+  const claro = new FullScreenQuad(mat('uniform sampler2D m; uniform vec2 p; uniform float lim; void main(){ vec3 c=vec3(0.); for(int i=0;i<4;i++){ vec3 q=texture2D(m,u+p*vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.)).rgb; c+=q*smoothstep(lim,1.,max(q.r,max(q.g,q.b))); } gl_FragColor=vec4(c*.25,1.); }', { m: { value: null }, p: { value: new THREE.Vector2() }, lim: { value: 0.7 } }));
+  const borra = new FullScreenQuad(mat('uniform sampler2D m; uniform vec2 p; void main(){ vec3 c=texture2D(m,u).rgb*.227; c+=(texture2D(m,u+p*1.385).rgb+texture2D(m,u-p*1.385).rgb)*.316; c+=(texture2D(m,u+p*3.231).rgb+texture2D(m,u-p*3.231).rgb)*.0703; gl_FragColor=vec4(c,1.); }', { m: { value: null }, p: { value: new THREE.Vector2() } }));
+  const fim = new FullScreenQuad(mat(`uniform sampler2D m,a,b; uniform float veloz,forca,cor; void main(){ vec2 f=u-vec2(.5,.45); float l=dot(f,f), pe=smoothstep(.10,.46,l)*veloz, j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5); vec3 c=texture2D(m,u).rgb;
+    if(pe>.002){ for(int i=1;i<12;i++) c+=texture2D(m,u-f*pe*(float(i)-j)/11.).rgb; c/=12.; } vec3 g=(texture2D(a,u).rgb*.55+texture2D(b,u).rgb*.75)*forca; c=1.-(1.-c)*(1.-clamp(g,0.,1.)); gl_FragColor=vec4(c*(1.-.20*smoothstep(.12,.55,l)),1.); }`, { m: { value: null }, a: { value: a1.texture }, b: { value: b1.texture }, veloz: { value: 0 }, forca: { value: 0 }, cor: { value: 0 } }));
+  const passa = (q, alvo) => { r.setRenderTarget(alvo); q.render(r); }, borrao = (x, y) => { const u = borra.material.uniforms; u.m.value = x.texture; u.p.value.set(1 / x.width, 0); passa(borra, y); u.m.value = y.texture; u.p.value.set(0, 1 / x.height); passa(borra, x); };
+  return { ativo: true, forca: 0, pinta(dt, veloz, cor = 0) {
+    r.getDrawingBufferSize(px); if (px.x !== w || px.y !== h) { w = px.x; h = px.y; foto?.dispose(); foto = new THREE.FramebufferTexture(w, h); foto.colorSpace = THREE.NoColorSpace; foto.minFilter = foto.magFilter = THREE.LinearFilter; for (const [t, k] of [[a1, 4], [a2, 4], [b1, 16], [b2, 16]]) t.setSize(Math.max(2, w / k | 0), Math.max(2, h / k | 0)); }
+    const F = fim.material.uniforms; F.veloz.value += (veloz - F.veloz.value) * Math.min(1, dt * 4); F.forca.value = this.forca; F.cor.value += (cor - F.cor.value) * Math.min(1, dt * 8); r.copyFramebufferToTexture(foto, zero); const ac = r.autoClear; r.autoClear = false;
+    if (this.forca > 0) { const c = claro.material.uniforms; c.m.value = foto; c.p.value.set(1 / w, 1 / h); passa(claro, a1); borrao(a1, a2); c.m.value = a1.texture; c.p.value.set(1 / a1.width, 1 / a1.height); c.lim.value = 0; passa(claro, b1); c.lim.value = 0.7; borrao(b1, b2); borrao(b1, b2); }
+    F.m.value = foto; passa(fim, null); r.autoClear = ac; } };
+}
